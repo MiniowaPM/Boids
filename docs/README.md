@@ -7,3 +7,9 @@ Ten folder zawiera dokumentację techniczną, notatki architektoniczne oraz najw
 1. [01 — GLAD: czym jest, do czego służy i jak z niego korzystać](./01-glad.md)
 2. [02 — Architektura, renderowanie i pipeline GPU](./02-architektura-i-pipeline.md)
 3. [03 — Plan implementacji](./03-plan-implementacji.md)
+4. [04 — Materiały do nauki: OpenGL, CMake i Boids](./04-materialy-do-nauki.md)
+5. [05 — Przewodnik po instrukcjach OpenGL używanych w BoidsGPU](./05-instrukcje-opengl-przewodnik.md)
+
+## Prezentacje
+
+- [BoidsGPU — Prezentacja PDF (14 slajdów, 16:9)](./BoidsGPU-prezentacja.pdf)
