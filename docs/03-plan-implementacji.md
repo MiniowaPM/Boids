@@ -7,9 +7,9 @@ Plan zakłada **przyrostowe budowanie projektu** — po każdym etapie aplikacja
 ## Etap 0: Porządki w buildzie (CMake + GLAD)
 **Cel:** Doprowadzenie do sytuacji, w której pusty `src/main.cpp` kompiluje się i linkuje z GLFW, GLM, GLAD i OpenGL.
 
-- [ ] Zmiana nazwy pliku `CMakeList.txt` na **`CMakeLists.txt`**.
-- [ ] Poprawienie ścieżek GLAD w `CMakeLists.txt` tak, by zgadzały się z katalogiem `external/` (`external/src/glad.c` oraz `external/include`) — lub przeniesienie plików do `external/glad/`.
-- [ ] Dodanie kopiowania (lub ścieżki) do folderu `shaders/`, aby aplikacja łatwo odnajdywała pliki `.vert`, `.frag`, `.comp` niezależnie od katalogu uruchomienia.
+- [x] Zmiana nazwy pliku `CMakeList.txt` na **`CMakeLists.txt`**.
+- [x] Poprawienie ścieżek GLAD w `CMakeLists.txt` tak, by zgadzały się z katalogiem `external/` (`external/src/glad.c` oraz `external/include`) — lub przeniesienie plików do `external/glad/`.
+- [ ] Dodanie pliku `.gitignore` (`build/`, `out/`, `.vs/`) oraz (najpóźniej w Etapie 2) ścieżki/kopiowania folderu `shaders/`.
 - [ ] Pierwsza konfiguracja i kompilacja CMake (weryfikacja, że `FetchContent` pobiera GLFW 3.4 i GLM 1.0.1 bez błędów).
 
 ---

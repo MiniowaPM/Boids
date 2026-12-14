@@ -9,6 +9,7 @@ Ten folder zawiera dokumentację techniczną, notatki architektoniczne oraz najw
 3. [03 — Plan implementacji](./03-plan-implementacji.md)
 4. [04 — Materiały do nauki: OpenGL, CMake i Boids](./04-materialy-do-nauki.md)
 5. [05 — Przewodnik po instrukcjach OpenGL używanych w BoidsGPU](./05-instrukcje-opengl-przewodnik.md)
+6. [06 — Etap 1: Szczegółowy plan implementacji („Hello Window”)](./06-etap-1-hello-window.md)
 
 ## Prezentacje
 

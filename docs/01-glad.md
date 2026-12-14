@@ -79,11 +79,11 @@ Przed załadowaniem GLAD wszystkie wskaźniki funkcji OpenGL mają wartość `nu
 
 ## 4. GLAD w tym projekcie — aktualny stan i uwagi
 
-W tym repozytorium GLAD jest już wygenerowany i umieszczony w folderze `external/`:
+W tym repozytorium GLAD jest już wygenerowany i umieszczony w folderze `external/glad/`:
 
-- `external/include/glad/glad.h`
-- `external/include/KHR/khrplatform.h`
-- `external/src/glad.c`
+- `external/glad/include/glad/glad.h`
+- `external/glad/include/KHR/khrplatform.h`
+- `external/glad/src/glad.c`
 
 ### Wygenerowana konfiguracja
 
