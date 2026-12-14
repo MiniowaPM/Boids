@@ -1,6 +1,10 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 #include <iostream>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
+#include <shader.hpp>
 
 void APIENTRY glDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message, const void *userParam)
 {
@@ -56,6 +60,40 @@ int main()
 
     glClearColor(0.06f, 0.09f, 0.15f, 1.0f);
 
+    std::string vertexShaderString = shader::loadShaderSource(std::string(SHADER_DIR) + "/boid.vert");
+    std::string fragmentShaderString = shader::loadShaderSource(std::string(SHADER_DIR) + "/boid.frag");
+
+    std::vector<GLuint> shaderIds = shader::compileRenderShader(vertexShaderString, fragmentShaderString);
+
+    GLuint programId = shader::linkProgram(shaderIds);
+
+    if (programId == 0)
+    {
+        glfwDestroyWindow(window);
+        glfwTerminate();
+        return -1;
+    }
+
+    float vertices[6] = {1.0f, 0.0f, -0.6f, 0.5f, -0.6f, -0.5f};
+
+    GLuint vao = 0;
+    GLuint vbo = 0;
+
+    glGenVertexArrays(1, &vao);
+    glBindVertexArray(vao);
+
+    glGenBuffers(1, &vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+    glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), (void *)0);
+
+    glEnableVertexAttribArray(0);
+
+    GLint projectionId = glGetUniformLocation(programId, "projection");
+    GLint boidPositionId = glGetUniformLocation(programId, "boidPosition");
+    GLint boidSizeId = glGetUniformLocation(programId, "boidSize");
+    GLint boidColorId = glGetUniformLocation(programId, "boidColor");
+
     while (!glfwWindowShouldClose(window))
     {
         glClear(GL_COLOR_BUFFER_BIT);
@@ -65,10 +103,31 @@ int main()
             glfwSetWindowShouldClose(window, GLFW_TRUE);
         }
 
+        glfwGetFramebufferSize(window, &fbWidth, &fbHeight);
+
+        if (fbWidth > 0 && fbHeight > 0)
+        {
+            glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(fbWidth), 0.0f, static_cast<float>(fbHeight));
+
+            glUseProgram(programId);
+
+            glUniformMatrix4fv(projectionId, 1, GL_FALSE, glm::value_ptr(projection));
+            glUniform2f(boidPositionId, fbWidth * 0.5f, fbHeight * 0.5f);
+            glUniform1f(boidSizeId, 30.0f);
+            glUniform3f(boidColorId, 0.22f, 0.74f, 0.97f);
+
+            glBindVertexArray(vao);
+            glDrawArrays(GL_TRIANGLES, 0, 3);
+        }
+
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
 
+    glDeleteVertexArrays(1, &vao);
+    glDeleteBuffers(1, &vbo);
+    glDeleteProgram(programId);
+    glfwDestroyWindow(window);
     glfwTerminate();
     return 0;
 }
