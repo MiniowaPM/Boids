@@ -38,3 +38,4 @@ add_executable(boids src/main.cpp
     src/shader.hpp
     src/shader.cpp)
 target_link_libraries(boids PRIVATE glfw glad glm::glm OpenGL::GL)
+target_compile_definitions(boids PRIVATE SHADER_DIR="${CMAKE_SOURCE_DIR}/shaders")
