@@ -11,6 +11,7 @@ Ten folder zawiera dokumentację techniczną, notatki architektoniczne oraz najw
 5. [05 — Przewodnik po instrukcjach OpenGL używanych w BoidsGPU](./05-instrukcje-opengl-przewodnik.md)
 6. [06 — Etap 1: Szczegółowy plan implementacji („Hello Window”)](./06-etap-1-hello-window.md)
 7. [07 — Etap 2: `boid.vert`, `boid.frag` i geometria pojedynczego boida](./07-etap-2-shadery-i-geometria.md)
+8. [08 — Etap 3: Szczegółowy plan implementacji (Instanced Rendering + SSBO)](./08-etap-3-instancing-i-ssbo.md)
 
 ## Prezentacje
 

@@ -34,7 +34,8 @@ target_include_directories(glad PUBLIC external/glad/include)
 find_package(OpenGL REQUIRED)
 
 # 5. Główny plik wykonywalny
-add_executable(boids src/main.cpp src/shader.cpp)
+add_executable(boids src/main.cpp src/shader.cpp
+    src/boid.cpp)
 target_link_libraries(boids PRIVATE glfw glad glm::glm OpenGL::GL)
 target_compile_definitions(boids PRIVATE SHADER_DIR="${CMAKE_SOURCE_DIR}/shaders")
 target_include_directories(boids PRIVATE include)

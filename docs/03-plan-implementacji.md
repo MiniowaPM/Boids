@@ -9,36 +9,36 @@ Plan zakłada **przyrostowe budowanie projektu** — po każdym etapie aplikacja
 
 - [x] Zmiana nazwy pliku `CMakeList.txt` na **`CMakeLists.txt`**.
 - [x] Poprawienie ścieżek GLAD w `CMakeLists.txt` tak, by zgadzały się z katalogiem `external/` (`external/src/glad.c` oraz `external/include`) — lub przeniesienie plików do `external/glad/`.
-- [ ] Dodanie pliku `.gitignore` (`build/`, `out/`, `.vs/`) oraz (najpóźniej w Etapie 2) ścieżki/kopiowania folderu `shaders/`.
-- [ ] Pierwsza konfiguracja i kompilacja CMake (weryfikacja, że `FetchContent` pobiera GLFW 3.4 i GLM 1.0.1 bez błędów).
+- [x] Dodanie pliku `.gitignore` (`build/`, `out/`, `.vs/`) oraz (najpóźniej w Etapie 2) ścieżki/kopiowania folderu `shaders/`.
+- [x] Pierwsza konfiguracja i kompilacja CMake (weryfikacja, że `FetchContent` pobiera GLFW 3.4 i GLM 1.0.1 bez błędów).
 
 ---
 
 ## Etap 1: "Hello Window" — GLFW + GLAD + OpenGL 4.3
 **Cel:** Otwarcie okna aplikacji z aktywnym kontekstem OpenGL 4.3 i czystym tłem.
 
-- [ ] Inicjalizacja GLFW z ustawieniem OpenGL 4.3 (`MAJOR = 4`, `MINOR = 3`).
-- [ ] Utworzenie okna (`glfwCreateWindow`) i kontekstu (`glfwMakeContextCurrent`).
-- [ ] Załadowanie funkcji OpenGL przez `gladLoadGLLoader`.
-- [ ] Wypisanie w konsoli wersji OpenGL i nazwy GPU (`glGetString(GL_VERSION)`, `glGetString(GL_RENDERER)`) jako potwierdzenie poprawnej inicjalizacji.
-- [ ] Dodanie callbacku zmiany rozmiaru okna (`glViewport`) oraz zamykania klawiszem `ESC`.
-- [ ] Opcjonalnie: włączenie **OpenGL Debug Output** (`glDebugMessageCallback` — dostępne w standardzie od OpenGL 4.3!), co od razu pokazuje dokładne komunikaty błędów GPU w konsoli.
-- [ ] Pętla główna czyszcząca ekran (`glClearColor` + `glClear`) i zamieniająca bufory (`glfwSwapBuffers`).
+- [x] Inicjalizacja GLFW z ustawieniem OpenGL 4.3 (`MAJOR = 4`, `MINOR = 3`).
+- [x] Utworzenie okna (`glfwCreateWindow`) i kontekstu (`glfwMakeContextCurrent`).
+- [x] Załadowanie funkcji OpenGL przez `gladLoadGLLoader`.
+- [x] Wypisanie w konsoli wersji OpenGL i nazwy GPU (`glGetString(GL_VERSION)`, `glGetString(GL_RENDERER)`) jako potwierdzenie poprawnej inicjalizacji.
+- [x] Dodanie callbacku zmiany rozmiaru okna (`glViewport`) oraz zamykania klawiszem `ESC`.
+- [x] Opcjonalnie: włączenie **OpenGL Debug Output** (`glDebugMessageCallback` — dostępne w standardzie od OpenGL 4.3!), co od razu pokazuje dokładne komunikaty błędów GPU w konsoli.
+- [x] Pętla główna czyszcząca ekran (`glClearColor` + `glClear`) i zamieniająca bufory (`glfwSwapBuffers`).
 
 ---
 
 ## Etap 2: Infrastruktura shaderów i pierwszy statyczny boid
 **Cel:** Zobaczenie pierwszego trójkąta (kształtu boida) na ekranie i potwierdzenie działania pipeline'u graficznego.
 
-- [ ] Napisanie prostego modułu `Shader` (np. `src/shader.hpp` / `src/shader.cpp`) potrafiącego:
+- [x] Napisanie prostego modułu `Shader` (np. `src/shader.hpp` / `src/shader.cpp`) potrafiącego:
   - wczytać kod GLSL z dysku,
   - skompilować program graficzny (`Vertex + Fragment`),
   - skompilować program obliczeniowy (`Compute`),
   - wypisywać dokładne logi błędów kompilacji i linkowania.
-- [ ] Utworzenie podstawowych shaderów w `shaders/`:
+- [x] Utworzenie podstawowych shaderów w `shaders/`:
   - `shaders/boid.vert`
   - `shaders/boid.frag`
-- [ ] Zdefiniowanie geometrii pojedynczego boida (mała strzałka/trójkąt w VAO/VBO) i wyświetlenie go na środku ekranu z macierzą projekcji ortogonalnej (`glm::ortho`).
+- [x] Zdefiniowanie geometrii pojedynczego boida (mała strzałka/trójkąt w VAO/VBO) i wyświetlenie go na środku ekranu z macierzą projekcji ortogonalnej (`glm::ortho`).
 
 ---
 

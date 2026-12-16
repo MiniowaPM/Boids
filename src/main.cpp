@@ -5,11 +5,14 @@
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
 #include <shader.hpp>
+#include <boid.hpp>
 
 void APIENTRY glDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message, const void *userParam)
 {
     std::cerr << "OpenGL Debug Message: " << message << std::endl;
 }
+
+int NUM_BOID = 50;
 
 int main()
 {
@@ -90,9 +93,31 @@ int main()
     glEnableVertexAttribArray(0);
 
     GLint projectionId = glGetUniformLocation(programId, "projection");
-    GLint boidPositionId = glGetUniformLocation(programId, "boidPosition");
     GLint boidSizeId = glGetUniformLocation(programId, "boidSize");
     GLint boidColorId = glGetUniformLocation(programId, "boidColor");
+
+    std::mt19937 rng(std::random_device{}());
+    std::vector<Boid> boids;
+    boids.reserve(NUM_BOID);
+    for (int i = 0; i < NUM_BOID; i++)
+    {
+        boids.push_back(Boid::randomizeBoid(rng, 10, fbWidth, fbHeight));
+    }
+
+    GLuint ssbo[2] = {0, 0};
+    int readIdx = 0;
+    int writeIdx = 1;
+
+    glGenBuffers(2, ssbo);
+    GLsizeiptr bufferSize = sizeof(Boid) * boids.size();
+
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, ssbo[0]);
+    glBufferData(GL_SHADER_STORAGE_BUFFER, bufferSize, boids.data(), GL_DYNAMIC_COPY);
+
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, ssbo[1]);
+    glBufferData(GL_SHADER_STORAGE_BUFFER, bufferSize, nullptr, GL_DYNAMIC_COPY);
+
+    glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 
     while (!glfwWindowShouldClose(window))
     {
@@ -111,13 +136,14 @@ int main()
 
             glUseProgram(programId);
 
+            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, ssbo[readIdx]);
+
             glUniformMatrix4fv(projectionId, 1, GL_FALSE, glm::value_ptr(projection));
-            glUniform2f(boidPositionId, fbWidth * 0.5f, fbHeight * 0.5f);
-            glUniform1f(boidSizeId, 30.0f);
+            glUniform1f(boidSizeId, 10.0f);
             glUniform3f(boidColorId, 0.22f, 0.74f, 0.97f);
 
             glBindVertexArray(vao);
-            glDrawArrays(GL_TRIANGLES, 0, 3);
+            glDrawArraysInstanced(GL_TRIANGLES, 0, 3, static_cast<GLsizei>(NUM_BOID));
         }
 
         glfwSwapBuffers(window);
@@ -126,6 +152,7 @@ int main()
 
     glDeleteVertexArrays(1, &vao);
     glDeleteBuffers(1, &vbo);
+    glDeleteBuffers(2, ssbo);
     glDeleteProgram(programId);
     glfwDestroyWindow(window);
     glfwTerminate();
