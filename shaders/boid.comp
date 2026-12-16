@@ -13,6 +13,26 @@ layout(std430, binding = 1) writeonly buffer BoidsOut { Boid boidsOut[]; };
 uniform float deltaTime;
 uniform vec2 worldSize;
 uniform uint numBoids;
+uniform float visualRange;
+uniform float protectedRange;
+uniform float separationWeight;
+uniform float alignmentWeight;
+uniform float cohesionWeight;
+uniform float minSpeed;
+uniform float maxSpeed;
+uniform float maxSteeringForce;
+
+vec2 computeSteer(vec2 desiredDir, vec2 currentVel){
+    if (length(desiredDir) < 0.0001){
+        return vec2(0.0);
+    }
+    vec2 desired = normalize(desiredDir) * maxSpeed;
+    vec2 steer = desired - currentVel;
+    if (length(steer) > maxSteeringForce){
+        steer = normalize(steer) * maxSteeringForce;
+    }
+    return steer;
+}
 
 void main(){
     uint idx = gl_GlobalInvocationID.x;
@@ -22,6 +42,71 @@ void main(){
     }
 
     Boid b = boidsIn[idx];
+
+    vec2 forwardDir = vec2(1.0, 0.0);
+    if (length(b.velocity) > 0.0001){
+        forwardDir = normalize(b.velocity);
+    }
+
+    vec2 separationSum = vec2(0.0);
+    int closeCount = 0;
+    vec2 alignmentSum = vec2(0.0);
+    vec2 cohesionSum = vec2(0.0);
+    int neighborCount = 0;
+
+    float visualRangeSq = visualRange * visualRange;
+    float protectedRangeSq = protectedRange * protectedRange;
+    for (uint j = 0u; j < numBoids; ++j){
+        if (j == idx) continue;
+        Boid other = boidsIn[j];
+        vec2 diff = b.position - other.position;
+        float distSq = dot(diff, diff);
+        if (distSq >= visualRangeSq || distSq < 0.00001) continue;
+        if (dot(forwardDir, normalize(-diff)) < -0.5){
+            continue;
+        }
+
+        // Aligment 
+        alignmentSum += other.velocity;
+        // Coheision
+        cohesionSum += other.position;
+        neighborCount++;
+
+        // Separation
+        if (distSq < protectedRangeSq){
+            separationSum += diff / distSq;
+            closeCount++;
+        }
+    }
+
+    vec2 acceleration = vec2(0.0);
+
+    if (closeCount > 0){
+        // Separation
+        acceleration += computeSteer(separationSum, b.velocity) * separationWeight;
+    }
+    if (neighborCount > 0){
+        // Aligment
+        vec2 avgVel = alignmentSum / float(neighborCount);
+        acceleration += computeSteer(avgVel, b.velocity) * alignmentWeight;
+        // Coheision
+        vec2 centerOfMass = cohesionSum / float(neighborCount);
+        vec2 toCenter = centerOfMass - b.position;
+        acceleration += computeSteer(toCenter, b.velocity) * cohesionWeight;
+    }
+
+    b.velocity += acceleration * deltaTime;
+    float speed = length(b.velocity);
+    if (speed > maxSpeed){
+        b.velocity = ((b.velocity / speed) * maxSpeed);
+    } 
+    else if (speed < minSpeed && speed > 0.0001){
+        b.velocity = (b.velocity / speed) * minSpeed;
+    }
+    else if (speed <= 0.0001){
+        b.velocity = vec2(minSpeed, 0.0);
+    }
+
     b.position += b.velocity * deltaTime;
 
     if (b.position.x < 0.0){

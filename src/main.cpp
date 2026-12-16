@@ -7,6 +7,7 @@
 #include <shader.hpp>
 #include <boid.hpp>
 #include <utility>
+#include <sim_params.hpp>
 
 void APIENTRY glDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message, const void *userParam)
 {
@@ -103,6 +104,14 @@ int main()
     GLint deltaTimeId = glGetUniformLocation(computeProgramId, "deltaTime");
     GLint worldSizeId = glGetUniformLocation(computeProgramId, "worldSize");
     GLint numBoidsId = glGetUniformLocation(computeProgramId, "numBoids");
+    GLint visualRangeId = glGetUniformLocation(computeProgramId, "visualRange");
+    GLint protectedRangeId = glGetUniformLocation(computeProgramId, "protectedRange");
+    GLint separationWeightId = glGetUniformLocation(computeProgramId, "separationWeight");
+    GLint alignmentWeightId = glGetUniformLocation(computeProgramId, "alignmentWeight");
+    GLint cohesionWeightId = glGetUniformLocation(computeProgramId, "cohesionWeight");
+    GLint minSpeedId = glGetUniformLocation(computeProgramId, "minSpeed");
+    GLint maxSpeedId = glGetUniformLocation(computeProgramId, "maxSpeed");
+    GLint maxSteeringForceId = glGetUniformLocation(computeProgramId, "maxSteeringForce");
 
     std::mt19937 rng(std::random_device{}());
     std::vector<Boid> boids;
@@ -127,15 +136,29 @@ int main()
 
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 
+    SimParams params;
+
     double lastTime = glfwGetTime();
+    int frameCount = 0;
+    double fpsLastTime = lastTime;
+    int fps = 0;
 
     while (!glfwWindowShouldClose(window))
     {
         double currentTime = glfwGetTime();
+
+        frameCount++;
+
+        if (currentTime - fpsLastTime >= 0.5)
+        {
+            fps = static_cast<int>(frameCount / (currentTime - fpsLastTime));
+            frameCount = 0;
+            fpsLastTime = currentTime;
+        }
+
         float deltaTime = static_cast<float>(currentTime - lastTime);
         if (deltaTime > 0.05f)
             deltaTime = 0.05f;
-        lastTime = currentTime;
 
         glClear(GL_COLOR_BUFFER_BIT);
 
@@ -157,6 +180,14 @@ int main()
             glUniform1f(deltaTimeId, deltaTime);
             glUniform2f(worldSizeId, static_cast<float>(fbWidth), static_cast<float>(fbHeight));
             glUniform1ui(numBoidsId, static_cast<GLuint>(NUM_BOID));
+            glUniform1f(visualRangeId, static_cast<float>(params.visualRange));
+            glUniform1f(protectedRangeId, static_cast<float>(params.protectedRange));
+            glUniform1f(separationWeightId, static_cast<float>(params.separationWeight));
+            glUniform1f(alignmentWeightId, static_cast<float>(params.alignmentWeight));
+            glUniform1f(cohesionWeightId, static_cast<float>(params.cohesionWeight));
+            glUniform1f(minSpeedId, static_cast<float>(params.minSpeed));
+            glUniform1f(maxSpeedId, static_cast<float>(params.maxSpeed));
+            glUniform1f(maxSteeringForceId, static_cast<float>(params.maxSteeringForce));
 
             GLuint numGroups = (static_cast<GLuint>(NUM_BOID) + 255) / 256;
             glDispatchCompute(numGroups, 1, 1);
@@ -173,7 +204,12 @@ int main()
             glBindVertexArray(vao);
             glDrawArraysInstanced(GL_TRIANGLES, 0, 3, static_cast<GLsizei>(NUM_BOID));
             std::swap(readIdx, writeIdx);
+
+            std::string title = ("BoidsGPU | " + std::to_string(NUM_BOID) + " boids | " + std::to_string(fps) + " FPS");
+            glfwSetWindowTitle(window, title.c_str());
         }
+
+        lastTime = currentTime;
 
         glfwSwapBuffers(window);
         glfwPollEvents();

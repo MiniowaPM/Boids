@@ -13,6 +13,7 @@ Ten folder zawiera dokumentację techniczną, notatki architektoniczne oraz najw
 7. [07 — Etap 2: `boid.vert`, `boid.frag` i geometria pojedynczego boida](./07-etap-2-shadery-i-geometria.md)
 8. [08 — Etap 3: Szczegółowy plan implementacji (Instanced Rendering + SSBO)](./08-etap-3-instancing-i-ssbo.md)
 9. [09 — Etap 4: Szczegółowy plan implementacji (Compute Shader + ruch + Ping-Pong SSBO)](./09-etap-4-compute-shader.md)
+10. [10 — Etap 5: Szczegółowy plan implementacji (Algorytm Boids — 3 reguły Reynoldsa)](./10-etap-5-algorytm-boids.md)
 
 ## Prezentacje
 

@@ -56,13 +56,13 @@ Plan zakłada **przyrostowe budowanie projektu** — po każdym etapie aplikacja
 ## Etap 4: Compute Shader — ruch i granice świata (Ping-Pong SSBO)
 **Cel:** Boidy płynnie latają po ekranie w 60+ FPS, sterowane wyłącznie przez GPU.
 
-- [ ] Utworzenie `shaders/boids.comp` (`#version 430 core`, `layout(local_size_x = 256) in;`).
-- [ ] Zaimplementowanie w Compute Shaderze prostego całkowania ruchu:
+- [x] Utworzenie `shaders/boids.comp` (`#version 430 core`, `layout(local_size_x = 256) in;`).
+- [x] Zaimplementowanie w Compute Shaderze prostego całkowania ruchu:
   ```glsl
   pos += vel * dt;
   ```
-- [ ] Obsługa granic świata (np. miękkie odbicie/zawracanie przy marginesie ekranu lub zawijanie *wrap-around*).
-- [ ] Dodanie do pętli głównej:
+- [x] Obsługa granic świata (np. miękkie odbicie/zawracanie przy marginesie ekranu lub zawijanie *wrap-around*).
+- [x] Dodanie do pętli głównej:
   1. podpięcia `ssbo[readIdx]` (binding 0) i `ssbo[writeIdx]` (binding 1),
   2. `glDispatchCompute((numBoids + 255) / 256, 1, 1)`,
   3. `glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT)`,
