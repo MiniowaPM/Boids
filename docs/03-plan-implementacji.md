@@ -45,11 +45,11 @@ Plan zakłada **przyrostowe budowanie projektu** — po każdym etapie aplikacja
 ## Etap 3: Instanced Rendering + SSBO (tysiące nieruchomych boidów)
 **Cel:** Wyświetlenie np. 5 000 losowo rozmieszczonych boidów obróconych w losowych kierunkach jednym wywołaniem `glDrawArraysInstanced`.
 
-- [ ] Zdefiniowanie struktury `Boid` (`glm::vec2 position`, `glm::vec2 velocity`) zgodnej z `std430`.
-- [ ] Wygenerowanie na CPU wektora $N$ boidów z losowymi pozycjami w przestrzeni świata i losowymi znormalizowanymi prędkościami.
-- [ ] Utworzenie dwóch buforów SSBO (`ssbo[0]` i `ssbo[1]`) i wysłanie danych początkowych na GPU (`glBufferData`).
-- [ ] Aktualizacja `shaders/boid.vert`, aby czytał `position` i `velocity` z SSBO po `gl_InstanceID`, obracał trójkąt w kierunku wektora `velocity` i przesuwał go na ekranie.
-- [ ] Zmiana rysowania na `glDrawArraysInstanced(GL_TRIANGLES, 0, vertexCount, numBoids)`.
+- [x] Zdefiniowanie struktury `Boid` (`glm::vec2 position`, `glm::vec2 velocity`) zgodnej z `std430`.
+- [x] Wygenerowanie na CPU wektora $N$ boidów z losowymi pozycjami w przestrzeni świata i losowymi znormalizowanymi prędkościami.
+- [x] Utworzenie dwóch buforów SSBO (`ssbo[0]` i `ssbo[1]`) i wysłanie danych początkowych na GPU (`glBufferData`).
+- [x] Aktualizacja `shaders/boid.vert`, aby czytał `position` i `velocity` z SSBO po `gl_InstanceID`, obracał trójkąt w kierunku wektora `velocity` i przesuwał go na ekranie.
+- [x] Zmiana rysowania na `glDrawArraysInstanced(GL_TRIANGLES, 0, vertexCount, numBoids)`.
 
 ---
 

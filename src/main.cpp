@@ -6,13 +6,15 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <shader.hpp>
 #include <boid.hpp>
+#include <utility>
 
 void APIENTRY glDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message, const void *userParam)
 {
     std::cerr << "OpenGL Debug Message: " << message << std::endl;
 }
 
-int NUM_BOID = 50;
+int NUM_BOID = 1000;
+float SIZE_BOID = 6.0f;
 
 int main()
 {
@@ -65,12 +67,15 @@ int main()
 
     std::string vertexShaderString = shader::loadShaderSource(std::string(SHADER_DIR) + "/boid.vert");
     std::string fragmentShaderString = shader::loadShaderSource(std::string(SHADER_DIR) + "/boid.frag");
+    std::string computeShaderString = shader::loadShaderSource(std::string(SHADER_DIR) + "/boid.comp");
 
     std::vector<GLuint> shaderIds = shader::compileRenderShader(vertexShaderString, fragmentShaderString);
+    GLuint computeShaderId = shader::compileComputeShader(computeShaderString);
 
     GLuint programId = shader::linkProgram(shaderIds);
+    GLuint computeProgramId = shader::linkProgram({computeShaderId});
 
-    if (programId == 0)
+    if (programId == 0 || computeProgramId == 0)
     {
         glfwDestroyWindow(window);
         glfwTerminate();
@@ -95,13 +100,16 @@ int main()
     GLint projectionId = glGetUniformLocation(programId, "projection");
     GLint boidSizeId = glGetUniformLocation(programId, "boidSize");
     GLint boidColorId = glGetUniformLocation(programId, "boidColor");
+    GLint deltaTimeId = glGetUniformLocation(computeProgramId, "deltaTime");
+    GLint worldSizeId = glGetUniformLocation(computeProgramId, "worldSize");
+    GLint numBoidsId = glGetUniformLocation(computeProgramId, "numBoids");
 
     std::mt19937 rng(std::random_device{}());
     std::vector<Boid> boids;
     boids.reserve(NUM_BOID);
     for (int i = 0; i < NUM_BOID; i++)
     {
-        boids.push_back(Boid::randomizeBoid(rng, 10, fbWidth, fbHeight));
+        boids.push_back(Boid::randomizeBoid(rng, 180.0f, fbWidth, fbHeight));
     }
 
     GLuint ssbo[2] = {0, 0};
@@ -119,8 +127,16 @@ int main()
 
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 
+    double lastTime = glfwGetTime();
+
     while (!glfwWindowShouldClose(window))
     {
+        double currentTime = glfwGetTime();
+        float deltaTime = static_cast<float>(currentTime - lastTime);
+        if (deltaTime > 0.05f)
+            deltaTime = 0.05f;
+        lastTime = currentTime;
+
         glClear(GL_COLOR_BUFFER_BIT);
 
         if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
@@ -134,16 +150,29 @@ int main()
         {
             glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(fbWidth), 0.0f, static_cast<float>(fbHeight));
 
-            glUseProgram(programId);
-
+            // Compute Shader config
+            glUseProgram(computeProgramId);
             glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, ssbo[readIdx]);
+            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, ssbo[writeIdx]);
+            glUniform1f(deltaTimeId, deltaTime);
+            glUniform2f(worldSizeId, static_cast<float>(fbWidth), static_cast<float>(fbHeight));
+            glUniform1ui(numBoidsId, static_cast<GLuint>(NUM_BOID));
 
+            GLuint numGroups = (static_cast<GLuint>(NUM_BOID) + 255) / 256;
+            glDispatchCompute(numGroups, 1, 1);
+            glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+
+            // Vertex & Fragment Shader Config
+            glUseProgram(programId);
             glUniformMatrix4fv(projectionId, 1, GL_FALSE, glm::value_ptr(projection));
-            glUniform1f(boidSizeId, 10.0f);
+            glUniform1f(boidSizeId, SIZE_BOID);
             glUniform3f(boidColorId, 0.22f, 0.74f, 0.97f);
+
+            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, ssbo[writeIdx]);
 
             glBindVertexArray(vao);
             glDrawArraysInstanced(GL_TRIANGLES, 0, 3, static_cast<GLsizei>(NUM_BOID));
+            std::swap(readIdx, writeIdx);
         }
 
         glfwSwapBuffers(window);
@@ -154,6 +183,7 @@ int main()
     glDeleteBuffers(1, &vbo);
     glDeleteBuffers(2, ssbo);
     glDeleteProgram(programId);
+    glDeleteProgram(computeProgramId);
     glfwDestroyWindow(window);
     glfwTerminate();
     return 0;
