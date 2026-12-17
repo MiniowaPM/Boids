@@ -8,6 +8,7 @@
 #include <boid.hpp>
 #include <utility>
 #include <sim_params.hpp>
+#include <app_state.hpp>
 
 void APIENTRY glDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message, const void *userParam)
 {
@@ -15,6 +16,16 @@ void APIENTRY glDebugCallback(GLenum source, GLenum type, GLuint id, GLenum seve
 }
 
 int NUM_BOID = 10000;
+
+void fillRandomBoids(std::vector<Boid> &boids, std::mt19937 &rng, float initialSpeed, int fbWidth, int fbHeight)
+{
+    boids.reserve(NUM_BOID);
+    boids.clear();
+    for (int i = 0; i < NUM_BOID; i++)
+    {
+        boids.push_back(Boid::randomizeBoid(rng, initialSpeed, fbWidth, fbHeight));
+    }
+}
 
 int main()
 {
@@ -30,6 +41,7 @@ int main()
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
     glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GLFW_TRUE);
+    glfwWindowHint(GLFW_SAMPLES, 4);
 
     GLFWwindow *window = glfwCreateWindow(800, 600, "Boids", nullptr, nullptr);
 
@@ -49,7 +61,6 @@ int main()
         return -1;
     }
 
-    glfwWindowHint(GLFW_SAMPLES, 4);
     glEnable(GL_DEBUG_OUTPUT);
     glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
     glEnable(GL_MULTISAMPLE);
@@ -116,11 +127,9 @@ int main()
 
     std::mt19937 rng(std::random_device{}());
     std::vector<Boid> boids;
-    boids.reserve(NUM_BOID);
-    for (int i = 0; i < NUM_BOID; i++)
-    {
-        boids.push_back(Boid::randomizeBoid(rng, 180.0f, fbWidth, fbHeight));
-    }
+    SimParams params;
+
+    fillRandomBoids(boids, rng, params.initialSpeed, fbWidth, fbHeight);
 
     GLuint ssbo[2] = {0, 0};
     int readIdx = 0;
@@ -137,12 +146,33 @@ int main()
 
     glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
 
-    SimParams params;
+    AppState appState;
 
     double lastTime = glfwGetTime();
     int frameCount = 0;
     double fpsLastTime = lastTime;
     int fps = 0;
+
+    glfwSetWindowUserPointer(window, &appState);
+    glfwSetKeyCallback(window, [](GLFWwindow *window, int key, int scancode, int action, int mods)
+                       {
+        auto* state = static_cast<AppState *>(glfwGetWindowUserPointer(window));
+        if (!state || action != GLFW_PRESS) {
+            return;
+        }
+        if (key == GLFW_KEY_ESCAPE)
+        {
+            glfwSetWindowShouldClose(window, GLFW_TRUE);
+        }
+        if (key == GLFW_KEY_SPACE)
+        {
+            state->isPaused = !state->isPaused;
+            state->titleDirty = true;
+        }
+        if (key == GLFW_KEY_R)
+        {
+            state->resetRequested = true; 
+        } });
 
     while (!glfwWindowShouldClose(window))
     {
@@ -152,23 +182,31 @@ int main()
 
         if (currentTime - fpsLastTime >= 0.5)
         {
+            appState.titleDirty = true;
             fps = static_cast<int>(frameCount / (currentTime - fpsLastTime));
             frameCount = 0;
             fpsLastTime = currentTime;
-            std::string title = ("BoidsGPU | " + std::to_string(NUM_BOID) + " boids | " + std::to_string(fps) + " FPS");
-            glfwSetWindowTitle(window, title.c_str());
         }
+        if (appState.titleDirty)
+        {
+            std::string title = "BoidsGPU | " + std::to_string(NUM_BOID) + " boids";
 
+            if (appState.isPaused)
+            {
+                title += " | PAUSED";
+            }
+            else
+            {
+                title += (" | " + std::to_string(fps) + " FPS");
+            }
+            glfwSetWindowTitle(window, title.c_str());
+            appState.titleDirty = false;
+        }
         float deltaTime = static_cast<float>(currentTime - lastTime);
         if (deltaTime > 0.05f)
             deltaTime = 0.05f;
 
         glClear(GL_COLOR_BUFFER_BIT);
-
-        if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
-        {
-            glfwSetWindowShouldClose(window, GLFW_TRUE);
-        }
 
         glfwGetFramebufferSize(window, &fbWidth, &fbHeight);
 
@@ -176,25 +214,39 @@ int main()
         {
             glm::mat4 projection = glm::ortho(0.0f, static_cast<float>(fbWidth), 0.0f, static_cast<float>(fbHeight));
 
-            // Compute Shader config
-            glUseProgram(computeProgramId);
-            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, ssbo[readIdx]);
-            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, ssbo[writeIdx]);
-            glUniform1f(deltaTimeId, deltaTime);
-            glUniform2f(worldSizeId, static_cast<float>(fbWidth), static_cast<float>(fbHeight));
-            glUniform1ui(numBoidsId, static_cast<GLuint>(NUM_BOID));
-            glUniform1f(visualRangeId, static_cast<float>(params.visualRange));
-            glUniform1f(protectedRangeId, static_cast<float>(params.protectedRange));
-            glUniform1f(separationWeightId, static_cast<float>(params.separationWeight));
-            glUniform1f(alignmentWeightId, static_cast<float>(params.alignmentWeight));
-            glUniform1f(cohesionWeightId, static_cast<float>(params.cohesionWeight));
-            glUniform1f(minSpeedId, static_cast<float>(params.minSpeed));
-            glUniform1f(maxSpeedId, static_cast<float>(params.maxSpeed));
-            glUniform1f(maxSteeringForceId, static_cast<float>(params.maxSteeringForce));
+            if (appState.resetRequested)
+            {
+                fillRandomBoids(boids, rng, params.initialSpeed, fbWidth, fbHeight);
 
-            GLuint numGroups = (static_cast<GLuint>(NUM_BOID) + 255) / 256;
-            glDispatchCompute(numGroups, 1, 1);
-            glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+                glBindBuffer(GL_SHADER_STORAGE_BUFFER, ssbo[readIdx]);
+                glBufferSubData(GL_SHADER_STORAGE_BUFFER, 0, bufferSize, boids.data());
+                glBindBuffer(GL_SHADER_STORAGE_BUFFER, 0);
+                appState.resetRequested = false;
+            }
+
+            // Compute Shader config
+            if (!appState.isPaused)
+            {
+                glUseProgram(computeProgramId);
+                glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, ssbo[readIdx]);
+                glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 1, ssbo[writeIdx]);
+                glUniform1f(deltaTimeId, deltaTime);
+                glUniform2f(worldSizeId, static_cast<float>(fbWidth), static_cast<float>(fbHeight));
+                glUniform1ui(numBoidsId, static_cast<GLuint>(NUM_BOID));
+                glUniform1f(visualRangeId, static_cast<float>(params.visualRange));
+                glUniform1f(protectedRangeId, static_cast<float>(params.protectedRange));
+                glUniform1f(separationWeightId, static_cast<float>(params.separationWeight));
+                glUniform1f(alignmentWeightId, static_cast<float>(params.alignmentWeight));
+                glUniform1f(cohesionWeightId, static_cast<float>(params.cohesionWeight));
+                glUniform1f(minSpeedId, static_cast<float>(params.minSpeed));
+                glUniform1f(maxSpeedId, static_cast<float>(params.maxSpeed));
+                glUniform1f(maxSteeringForceId, static_cast<float>(params.maxSteeringForce));
+
+                GLuint numGroups = (static_cast<GLuint>(NUM_BOID) + 255) / 256;
+                glDispatchCompute(numGroups, 1, 1);
+                glMemoryBarrier(GL_SHADER_STORAGE_BARRIER_BIT);
+                std::swap(readIdx, writeIdx);
+            }
 
             // Vertex & Fragment Shader Config
             glUseProgram(programId);
@@ -202,11 +254,10 @@ int main()
             glUniform1f(boidSizeId, params.boidSize);
             glUniform3f(boidColorId, params.boidColor.x, params.boidColor.y, params.boidColor.z);
 
-            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, ssbo[writeIdx]);
+            glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, ssbo[readIdx]);
 
             glBindVertexArray(vao);
             glDrawArraysInstanced(GL_TRIANGLES, 0, 3, static_cast<GLsizei>(NUM_BOID));
-            std::swap(readIdx, writeIdx);
         }
 
         lastTime = currentTime;

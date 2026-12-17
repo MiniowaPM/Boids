@@ -14,4 +14,5 @@ public:
     float maxSteeringForce = 260.0f;
     float boidSize = 6.0f;
     glm::vec3 boidColor = glm::vec3(0.22f, 0.74f, 0.97f);
+    float initialSpeed = 180.0f;
 };
