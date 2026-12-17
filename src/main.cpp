@@ -14,8 +14,7 @@ void APIENTRY glDebugCallback(GLenum source, GLenum type, GLuint id, GLenum seve
     std::cerr << "OpenGL Debug Message: " << message << std::endl;
 }
 
-int NUM_BOID = 1000;
-float SIZE_BOID = 6.0f;
+int NUM_BOID = 10000;
 
 int main()
 {
@@ -50,8 +49,10 @@ int main()
         return -1;
     }
 
+    glfwWindowHint(GLFW_SAMPLES, 4);
     glEnable(GL_DEBUG_OUTPUT);
     glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+    glEnable(GL_MULTISAMPLE);
 
     glDebugMessageCallback(glDebugCallback, nullptr);
 
@@ -154,6 +155,8 @@ int main()
             fps = static_cast<int>(frameCount / (currentTime - fpsLastTime));
             frameCount = 0;
             fpsLastTime = currentTime;
+            std::string title = ("BoidsGPU | " + std::to_string(NUM_BOID) + " boids | " + std::to_string(fps) + " FPS");
+            glfwSetWindowTitle(window, title.c_str());
         }
 
         float deltaTime = static_cast<float>(currentTime - lastTime);
@@ -196,17 +199,14 @@ int main()
             // Vertex & Fragment Shader Config
             glUseProgram(programId);
             glUniformMatrix4fv(projectionId, 1, GL_FALSE, glm::value_ptr(projection));
-            glUniform1f(boidSizeId, SIZE_BOID);
-            glUniform3f(boidColorId, 0.22f, 0.74f, 0.97f);
+            glUniform1f(boidSizeId, params.boidSize);
+            glUniform3f(boidColorId, params.boidColor.x, params.boidColor.y, params.boidColor.z);
 
             glBindBufferBase(GL_SHADER_STORAGE_BUFFER, 0, ssbo[writeIdx]);
 
             glBindVertexArray(vao);
             glDrawArraysInstanced(GL_TRIANGLES, 0, 3, static_cast<GLsizei>(NUM_BOID));
             std::swap(readIdx, writeIdx);
-
-            std::string title = ("BoidsGPU | " + std::to_string(NUM_BOID) + " boids | " + std::to_string(fps) + " FPS");
-            glfwSetWindowTitle(window, title.c_str());
         }
 
         lastTime = currentTime;
