@@ -74,23 +74,23 @@ Plan zakłada **przyrostowe budowanie projektu** — po każdym etapie aplikacja
 ## Etap 5: Właściwy algorytm Boids (3 reguły Reynoldsa)
 **Cel:** Pojawienie się realistycznego zachowania stadnego (grupowanie, fale, unikanie zderzeń).
 
-- [ ] Rozbudowa `shaders/boids.comp` o pętlę po sąsiadach w promieniu widzenia:
+- [x] Rozbudowa `shaders/boids.comp` o pętlę po sąsiadach w promieniu widzenia:
   - **Separacja** (odpychanie od boidów bliższych niż `protectedRange`),
   - **Wyrównanie** (średnia prędkość sąsiadów w `visualRange`),
   - **Spójność** (kierunek do środka masy sąsiadów w `visualRange`).
-- [ ] Opcjonalnie: ograniczenie pola widzenia (*Field of View* — boid ignoruje sąsiadów dokładnie za swoim ogonem, co poprawia naturalność).
-- [ ] Zastosowanie wag sił (`separationWeight`, `alignmentWeight`, `cohesionWeight`) przekazywanych jako uniformy.
-- [ ] Ograniczenie prędkości (`minSpeed`, `maxSpeed`) i maksymalnego przyspieszenia/skrętu (`maxForce`).
-- [ ] Przetestowanie różnych liczb boidów (np. 1 000, 5 000, 15 000) i pomiar czasu klatki (FPS w tytule okna).
+- [x] Opcjonalnie: ograniczenie pola widzenia (*Field of View* — boid ignoruje sąsiadów dokładnie za swoim ogonem, co poprawia naturalność).
+- [x] Zastosowanie wag sił (`separationWeight`, `alignmentWeight`, `cohesionWeight`) przekazywanych jako uniformy.
+- [x] Ograniczenie prędkości (`minSpeed`, `maxSpeed`) i maksymalnego przyspieszenia/skrętu (`maxForce`).
+- [x] Przetestowanie różnych liczb boidów (np. 1 000, 5 000, 15 000) i pomiar czasu klatki (FPS w tytule okna).
 
 ---
 
 ## Etap 6: Wizualia i interaktywność
 **Cel:** Zamiana działającego prototypu w efektowną, interaktywną symulację.
 
-- [ ] Kolorowanie boidów we Fragment/Vertex Shaderze (np. kolor zależny od kąta lotu lub prędkości, albo delikatny efekt glow / antyaliasing MSAA).
+- [x] Kolorowanie boidów we Fragment/Vertex Shaderze (np. kolor zależny od kąta lotu lub prędkości, albo delikatny efekt glow / antyaliasing MSAA).
 - [ ] Interakcja z myszą (LPM: przyciąganie boidów, PPM: drapieżnik odstraszający stado).
-- [ ] Pauza (`Spacja`), reset symulacji (`R`).
+- [x] Pauza (`Spacja`), reset symulacji (`R`).
 - [ ] *(Opcjonalnie)* Integracja **Dear ImGui** do strojenia wszystkich parametrów symulacji suwakami na żywo.
 
 ---

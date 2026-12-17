@@ -9,6 +9,7 @@
 #include <utility>
 #include <sim_params.hpp>
 #include <app_state.hpp>
+#include <gui.hpp>
 
 void APIENTRY glDebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length, const GLchar *message, const void *userParam)
 {
@@ -174,6 +175,10 @@ int main()
             state->resetRequested = true; 
         } });
 
+        if (Gui::init(window) != 0){
+            return -1;
+        };
+
     while (!glfwWindowShouldClose(window))
     {
         double currentTime = glfwGetTime();
@@ -209,6 +214,8 @@ int main()
         glClear(GL_COLOR_BUFFER_BIT);
 
         glfwGetFramebufferSize(window, &fbWidth, &fbHeight);
+        Gui::beginFrame();
+        Gui::drawControlPanel(params, appState, fps, NUM_BOID, fbWidth, fbHeight);
 
         if (fbWidth > 0 && fbHeight > 0)
         {
@@ -258,14 +265,16 @@ int main()
 
             glBindVertexArray(vao);
             glDrawArraysInstanced(GL_TRIANGLES, 0, 3, static_cast<GLsizei>(NUM_BOID));
-        }
+                    }
 
         lastTime = currentTime;
 
+        Gui::endFrame(fbWidth > 0 && fbHeight > 0);
         glfwSwapBuffers(window);
         glfwPollEvents();
     }
 
+    Gui::shutdown();
     glDeleteVertexArrays(1, &vao);
     glDeleteBuffers(1, &vbo);
     glDeleteBuffers(2, ssbo);

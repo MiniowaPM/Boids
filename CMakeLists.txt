@@ -33,9 +33,29 @@ target_include_directories(glad PUBLIC external/glad/include)
 # 4. Systemowy OpenGL
 find_package(OpenGL REQUIRED)
 
+
+# ImGui
+FetchContent_Declare(
+    imgui
+    GIT_REPOSITORY https://github.com/ocornut/imgui.git
+    GIT_TAG v1.93.0
+)
+
+FetchContent_MakeAvailable(imgui)
+add_library(imgui STATIC 
+    ${imgui_SOURCE_DIR}/imgui.cpp
+    ${imgui_SOURCE_DIR}/imgui_draw.cpp
+    ${imgui_SOURCE_DIR}/imgui_tables.cpp
+    ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp
+    ${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp
+)
+target_include_directories(imgui PUBLIC ${imgui_SOURCE_DIR} ${imgui_SOURCE_DIR}/backends)
+target_link_libraries(imgui PUBLIC glfw)
+
 # 5. Główny plik wykonywalny
 add_executable(boids src/main.cpp src/shader.cpp
-    src/boid.cpp)
-target_link_libraries(boids PRIVATE glfw glad glm::glm OpenGL::GL)
+    src/boid.cpp src/gui.cpp)
+target_link_libraries(boids PRIVATE glfw glad glm::glm OpenGL::GL imgui)
 target_compile_definitions(boids PRIVATE SHADER_DIR="${CMAKE_SOURCE_DIR}/shaders")
 target_include_directories(boids PRIVATE include)
